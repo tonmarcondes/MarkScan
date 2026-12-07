@@ -1,3 +1,4 @@
+import ProvaIntegration from './modules/ProvaIntegration.js';
 /**
  * Application Main - Ponto de entrada do MarkScan
  * 
@@ -37,6 +38,7 @@ class App {
     this.sheetBuilder = new SheetBuilder(this, this.ui);
     this.documentImport = new DocumentImport(this);
     
+    this.integration = new ProvaIntegration(this);
     this.currentTemplate = null;
     this.examInProgress = false;
     this.currentImageData = null;
@@ -177,12 +179,15 @@ class App {
     Object.assign(this.omr.options, { sampleShape: region.shape, sampleWidth: region.width * imageData.width,
       sampleHeight: region.height * imageData.height, threshold: template.threshold ?? 128 });
     const positions = this.omr.detectBubbles(imageData, template.layout);
-    return this.omr.processOMR(imageData, positions, template.layout.rows);
+    return this.omr.processOMR(imageData, positions, template.layout.rows, template.layout.optionCounts);
   }
 
   calculateScore() {
     if (!this.currentTemplate || !this.studentAnswers) throw new Error('Leia uma prova primeiro');
-    return this.omr.calculateScore(this.studentAnswers, this.currentTemplate.answers, this.config.get('scoring'));
+    const score = this.omr.calculateScore(this.studentAnswers, this.currentTemplate.answers, this.config.get('scoring'));
+    const offset = this.currentTemplate.integration?.offset || 0;
+    score.details.forEach(detail => { detail.question += offset; });
+    return score;
   }
 
 

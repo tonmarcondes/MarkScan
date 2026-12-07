@@ -1,3 +1,4 @@
+import { answerAreaSVG } from './ProvaContract.js';
 import { solidDefinition, solidSVG } from './SolidReferences.js';
 const WIDTH = 840, HEIGHT = 1188, MARKER_SIZE = 56;
 const WORDS = [[1, 0, 0, 0, 0], [1, 0, 1, 1, 1], [0, 1, 0, 0, 1], [0, 1, 1, 1, 0]];
@@ -50,6 +51,7 @@ export function buildTemplate(name, settings, answers) {
 }
 
 export function sheetSVG(template, key = false) {
+  if(template.integration?.format==='prova-markscan-v1')return answerAreaSVG(template,key);
   if (!template.generated) {
     const {width,height}=template.imageSize || {width:840,height:1188};
     const layout=template.layout,region=template.region || {shape:'circle',width:template.radius*2,height:template.radius*2*width/height};

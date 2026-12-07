@@ -86,6 +86,7 @@ export class UI {
             <button id="save-template" class="btn primary">Aprovar e salvar modelo</button></div>
           </div>
           <div class="model-selection"><p>Escolha o modelo de correção que será usado</p>
+          <div class="review-actions"><button id="connect-prova" class="btn secondary" title="Consultar seus gabaritos na escola">Prova Customizável</button><label class="btn secondary">Importar gabarito<input id="prova-file" type="file" accept=".json,application/json" hidden></label></div>
           <select id="template-select" class="select-field"></select>
           <p id="active-template" role="status">Selecione um modelo para começar.</p>
           <button id="edit-template" class="btn secondary">✎ Editar modelo</button><button id="delete-template" class="btn secondary">Excluir modelo</button><button id="approve-model" class="btn primary" disabled>Conferir modelo e continuar</button></div>
@@ -117,6 +118,8 @@ export class UI {
     document.querySelector('.history-section').open=true;
     document.getElementById('open-history').onclick=()=>document.getElementById('history-dialog').showModal();
     document.getElementById('close-history').onclick=()=>document.getElementById('history-dialog').close();
+    document.getElementById('connect-prova').onclick=()=>this.app.integration.open();
+    document.getElementById('prova-file').onchange=async event=>{const file=event.target.files[0];if(!file)return;try{if(file.size>50000)throw Error('Arquivo de gabarito muito grande.');const data=JSON.parse(await file.text());if(data.format!=='markscan-transfer-v1')throw Error('Formato de integração inválido.');await this.app.integration.import(data);}catch(e){this._showMessage(e.message,'error');}finally{event.target.value='';}};
     document.getElementById('template-select').addEventListener('change', () => {
       this._applyTemplate();
     });
@@ -186,7 +189,7 @@ export class UI {
     document.getElementById('delete-template').onclick = () => {
       const select = document.getElementById('template-select');
       if (!select.value) return this._showMessage('Selecione um modelo para excluir', 'info');
-      document.getElementById('delete-name').textContent = select.selectedOptions[0].textContent;
+      document.getElementById('delete-name').textContent = select.selectedOptions[0].textContent+(this.app.currentTemplate?.integration?' · Remove somente esta cópia do dispositivo. Para excluir na escola, abra Prova Customizável.':'');
       document.getElementById('delete-dialog').showModal();
     };
     document.getElementById('cancel-delete').onclick = () => document.getElementById('delete-dialog').close();
@@ -240,7 +243,7 @@ export class UI {
 
   _settingsMarkup() {
     return `<dialog id="settings-dialog" aria-labelledby="settings-title">
-      <form id="settings-form">
+      <form id="settings-form"><fieldset><legend>Prova Customizável</legend><label>Endereço da escola (HTTPS)<input id="school-url" type="url" placeholder="https://sua-escola.example"></label><p>O login será feito na escola. Somente seus gabaritos autorizados serão disponibilizados; admins acessam todos. Cópias já importadas ficam neste dispositivo.</p></fieldset>
         <div class="settings-heading"><h2 id="settings-title">Configurações</h2><button type="button" id="close-settings" class="btn secondary" aria-label="Fechar configurações">✕</button></div>
         <p>Os ajustes válidos são salvos automaticamente ao alterar os campos. Os ajustes de leitura valem para o gabarito em edição. Gabaritos salvos mantêm sua calibração até você editá-los e salvar.</p>
         <fieldset><legend>Grade e área de leitura</legend><div class="settings-grid">
@@ -283,6 +286,7 @@ export class UI {
   }
 
   _fillSettings() {
+    document.getElementById('school-url').value=this.config.get('integration.schoolURL')||'';
     const c = this.config.get('calibration'), a = this.config.get('annotation'), scoring = this.config.get('scoring');
     document.getElementById('student-mode').value = this.config.get('students.mode');
     document.getElementById('roster-text').value = this.config.get('students.rosterText');
@@ -324,7 +328,7 @@ export class UI {
       if (students.mode === 'list' && !roster.length) throw new Error('Cadastre pelo menos um aluno para usar a lista.');
     } catch (error) { document.getElementById('settings-error').textContent = error.message; return; }
     const previous = this.config.get('calibration');
-    this.config.update({ calibration, annotation, students, review: { gradeScale: number('grade-scale') }, scoring: { correct: number('score-correct'), incorrect: number('score-incorrect'), blank: number('score-blank') } });
+    this.config.update({ integration: {schoolURL:value('school-url').trim()}, calibration, annotation, students, review: { gradeScale: number('grade-scale') }, scoring: { correct: number('score-correct'), incorrect: number('score-incorrect'), blank: number('score-blank') } });
     if (calibration.rows !== previous.rows || calibration.cols !== previous.cols) {
       this.positions = null; this.positionHistory = []; this.moveTarget = null;
     }
@@ -583,6 +587,7 @@ export class UI {
   }
 
   async _editSavedTemplate() {
+    if(this.app.currentTemplate?.integration){this._showMessage('Edite na Prova Customizável e importe a nova versão. A cópia atual preserva as correções anteriores.','error');return;}
     const id = document.getElementById('template-select').value;
     if (!id) { this._showMessage('Selecione um gabarito para editar', 'info'); return; }
     try {
@@ -664,7 +669,7 @@ export class UI {
       document.getElementById('results-panel').replaceChildren();
       document.getElementById('scan-status').textContent = this.app.currentTemplate.alignment ? 'Alinhamento automático ativo: mostre as quatro marcas da folha.' : 'Gabarito manual aplicado: mantenha o mesmo enquadramento.';
       this.setPhase('model'); document.getElementById('approve-model').disabled=false;
-      document.getElementById('active-template').textContent = `Modelo ativo: ${this.app.currentTemplate.description}`;
+      document.getElementById('active-template').textContent = `Modelo ativo: ${this.app.currentTemplate.description}${this.app.currentTemplate.integration?.pages>1?' · Atenção: a nota e a evidência desta correção são desta página. Selecione as demais páginas do mesmo aluno para continuar.':''}`;
       this._renderResultsPreview();
     } catch (error) {
       this.app.currentTemplate = null; this.app.scanner.currentExam = null;

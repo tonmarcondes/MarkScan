@@ -11,6 +11,7 @@ export class Config {
   constructor(storageModule) {
     this.storage = storageModule;
     this.defaults = {
+      integration: { schoolURL: 'https://escola-prova.marconsys.com' },
       scoring: {
         correct: 1,    // Pontos por acerto
         incorrect: 0,  // Pontos por erro

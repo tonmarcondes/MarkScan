@@ -34,7 +34,7 @@ export class OMR {
    * @param {number} questionsCount - Número total de questões
    * @returns {Array} Respostas detectadas [1, 3, 0, 2, ...] (índices das opções)
    */
-  processOMR(imageData, bubblePositions, questionsCount) {
+  processOMR(imageData, bubblePositions, questionsCount, optionCounts = null) {
     const { optionsPerQuestion, debug } = this.options;
     const answers = new Array(questionsCount).fill(-1);
     
@@ -52,7 +52,7 @@ export class OMR {
       let selectedOption = -1;
       
       // Para cada opção da questão
-      for (let option = 0; option < optionsPerQuestion; option++) {
+      for (let option = 0; option < (optionCounts?.[question] ?? optionsPerQuestion); option++) {
         const bubbleIndex = optionStart + option;
         if (bubbleIndex >= bubblePositions.length) break;
         

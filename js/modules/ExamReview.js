@@ -323,6 +323,7 @@ export default class ExamReview {
       const candidate = this.pending;
       candidate.scoringRules = copy(this.app.config.get('scoring'));
       candidate.score = this.app.omr.calculateScore(candidate.answers, candidate.template.answers, candidate.scoringRules);
+      candidate.score.details.forEach(detail => { detail.question += candidate.template.integration?.offset || 0; });
       candidate.gradeScale = this.app.config.get('review.gradeScale');
       candidate.grade = Math.round(candidate.score.percentage * candidate.gradeScale) / 100;
       this.showFrozen(candidate);
