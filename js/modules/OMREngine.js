@@ -119,7 +119,7 @@ export class OMR {
    */
   detectBubbles(imageData, layout) {
     if (!layout) throw new Error('Calibre a grade de respostas primeiro');
-    const { rows, cols, left, top, right, bottom } = layout;
+    const { rows, cols, left, top, right, bottom, orientation = 'rows' } = layout;
     if (layout.positions) {
       if (layout.positions.length !== rows * cols) throw new Error('Quantidade de áreas incompatível com a grade');
       return layout.positions.map(([x, y]) => [Math.round(x * imageData.width), Math.round(y * imageData.height)]);
@@ -128,8 +128,8 @@ export class OMR {
     for (let row = 0; row < rows; row++) {
       for (let col = 0; col < cols; col++) {
         positions.push([
-          Math.round((left + (right - left) * col / (cols - 1)) * imageData.width),
-          Math.round((top + (bottom - top) * row / Math.max(1, rows - 1)) * imageData.height)
+          Math.round((left + (right - left) * (orientation === 'columns' ? row / Math.max(1, rows - 1) : col / (cols - 1))) * imageData.width),
+          Math.round((top + (bottom - top) * (orientation === 'columns' ? col / (cols - 1) : row / Math.max(1, rows - 1))) * imageData.height)
         ]);
       }
     }

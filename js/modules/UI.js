@@ -249,6 +249,7 @@ export class UI {
         <fieldset><legend>Grade e área de leitura</legend><div class="settings-grid">
           <label>Questões<input id="template-rows" type="number" inputmode="numeric" min="1" max="100" step="1" required></label>
           <label>Alternativas<input id="template-cols" type="number" inputmode="numeric" min="2" max="8" step="1" required></label>
+          <label>Organização das questões<select id="template-orientation"><option value="rows">Em linhas · alternativas na horizontal</option><option value="columns">Em colunas · alternativas na vertical</option></select></label>
           <label>Formato<select id="mark-shape"><option value="circle">Bolha (círculo)</option><option value="square">Quadrado</option><option value="rectangle">Retângulo</option></select></label>
           <label>Diâmetro / largura (pixels)<input id="mark-width" type="number" inputmode="numeric" min="2" max="200" step="1" required></label>
           <label>Altura do retângulo (pixels)<input id="mark-height" type="number" inputmode="numeric" min="2" max="200" step="1" required></label>
@@ -292,7 +293,7 @@ export class UI {
     document.getElementById('roster-text').value = this.config.get('students.rosterText');
     document.getElementById('reference-thickness').value = this.config.get('calibration.referenceThickness') || 5;
     document.getElementById('grade-scale').value = this.config.get('review.gradeScale');
-    for (const [id, value] of Object.entries({ 'template-rows': c.rows, 'template-cols': c.cols, 'mark-shape': c.shape,
+    for (const [id, value] of Object.entries({ 'template-rows': c.rows, 'template-cols': c.cols, 'template-orientation': c.orientation || 'rows', 'mark-shape': c.shape,
       'mark-width': c.width, 'mark-height': c.height, 'mark-threshold': c.threshold,
       'score-correct': scoring.correct, 'score-incorrect': scoring.incorrect, 'score-blank': scoring.blank })) {
       document.getElementById(id).value = value;
@@ -307,7 +308,7 @@ export class UI {
     if (!(automatic ? form.checkValidity() : form.reportValidity())) { document.getElementById('settings-error').textContent = 'Há campos inválidos. Corrija-os para salvar as alterações.'; return false; }
     const number = id => Number(document.getElementById(id).value);
     const value = id => document.getElementById(id).value;
-    const calibration = { referenceThickness: number('reference-thickness'), rows: number('template-rows'), cols: number('template-cols'), shape: value('mark-shape'),
+    const calibration = { orientation: value('template-orientation'), referenceThickness: number('reference-thickness'), rows: number('template-rows'), cols: number('template-cols'), shape: value('mark-shape'),
       width: number('mark-width'), height: number('mark-height'), threshold: number('mark-threshold') };
     const annotation = Object.fromEntries(Object.keys(this.config.get('annotation')).map(key =>
       [key, ['fontSize', 'lineWidth', 'zoom'].includes(key) ? number(`annotation-${key}`) : value(`annotation-${key}`)]));
@@ -329,10 +330,10 @@ export class UI {
     } catch (error) { document.getElementById('settings-error').textContent = error.message; return; }
     const previous = this.config.get('calibration');
     this.config.update({ integration: {schoolURL:value('school-url').trim()}, calibration, annotation, students, review: { gradeScale: number('grade-scale') }, scoring: { correct: number('score-correct'), incorrect: number('score-incorrect'), blank: number('score-blank') } });
-    if (calibration.rows !== previous.rows || calibration.cols !== previous.cols) {
+    if (calibration.rows !== previous.rows || calibration.cols !== previous.cols || calibration.orientation !== previous.orientation) {
       this.positions = null; this.positionHistory = []; this.moveTarget = null;
     }
-    if(this.templateImage && ['rows','cols','shape','width','height','threshold'].some(key=>calibration[key]!==previous[key])) {this.mappingApproved=false;this._mappingStage();}
+    if(this.templateImage && ['rows','cols','orientation','shape','width','height','threshold'].some(key=>calibration[key]!==previous[key])) {this.mappingApproved=false;this._mappingStage();}
     if (!automatic) document.getElementById('settings-dialog').close();
     this._drawTemplate(); this._redrawExam(); this.app.review.settingsChanged();
     document.getElementById('settings-error').textContent = 'Configurações salvas neste navegador.';
@@ -408,11 +409,11 @@ export class UI {
   }
 
   _layout() {
-    const { rows, cols } = this.config.get('calibration');
+    const { rows, cols, orientation = 'rows' } = this.config.get('calibration');
     if (this.corners.length !== 2) throw new Error('Marque a primeira e a última área de resposta');
     const [[left, top], [right, bottom]] = this.corners;
-    if (right <= left || (rows > 1 && bottom <= top)) throw new Error('Reposicione a última área à direita e abaixo da primeira');
-    return { rows, cols, left, top, right, bottom, ...(this.positions ? { positions: this.positions } : {}) };
+    if ((orientation === 'columns' ? rows > 1 && right <= left : right <= left) || (orientation === 'columns' ? bottom <= top : rows > 1 && bottom <= top)) throw new Error('Reposicione a última área à direita e abaixo da primeira');
+    return { rows, cols, orientation, left, top, right, bottom, ...(this.positions ? { positions: this.positions } : {}) };
   }
 
   _rememberPositions() {
@@ -523,7 +524,7 @@ export class UI {
     canvas.getContext('2d').putImageData(this.templateImage, 0, 0);
     const c = this.config.get('calibration');
     const shapeName = { circle: 'círculo', square: 'quadrado', rectangle: 'retângulo' }[c.shape];
-    document.getElementById('calibration-summary').textContent = `${c.rows} questões × ${c.cols} alternativas · ${shapeName} · Ajustes na engrenagem`;
+    document.getElementById('calibration-summary').textContent = `${c.rows} questões × ${c.cols} alternativas · questões em ${c.orientation === 'columns' ? 'colunas (alternativas na vertical)' : 'linhas (alternativas na horizontal)'} · ${shapeName} · Ajustes na engrenagem`;
     const instruction = document.getElementById('calibration-instruction');
     instruction.textContent = this.moveTarget === 'first' ? 'Clique no novo centro da primeira área. A grade será recalculada.' :
       this.moveTarget === 'last' ? 'Clique no novo centro da última área. A grade será recalculada.' :
@@ -599,7 +600,7 @@ export class UI {
       const canvas = document.createElement('canvas'); canvas.width = image.naturalWidth; canvas.height = image.naturalHeight;
       const ctx = canvas.getContext('2d'); ctx.drawImage(image, 0, 0);
       const region = template.region || { shape: 'circle', width: template.radius * 2, height: template.radius * 2 * canvas.width / canvas.height };
-      this.config.update({ calibration: { referenceThickness: Math.max(5, template.alignment?.markerSize || this.config.get('calibration.referenceThickness') || 8), rows: template.layout.rows, cols: template.layout.cols, shape: region.shape,
+      this.config.update({ calibration: { orientation: template.layout.orientation || 'rows', referenceThickness: Math.max(5, template.alignment?.markerSize || this.config.get('calibration.referenceThickness') || 8), rows: template.layout.rows, cols: template.layout.cols, shape: region.shape,
         width: Math.round(region.width * canvas.width), height: Math.round(region.height * canvas.height), threshold: template.threshold ?? 128 } });
       this._editTemplate(ctx.getImageData(0, 0, canvas.width, canvas.height), template);
       document.getElementById('template-editor').scrollIntoView({ block: 'start' });

@@ -30,7 +30,7 @@ export class Config {
       },
       students: { mode: 'name', rosterText: '' },
       review: { gradeScale: 10 },
-      calibration: { referenceThickness: 8, rows: 10, cols: 4, shape: 'circle', width: 10, height: 10, threshold: 128 },
+      calibration: { orientation: 'rows', referenceThickness: 8, rows: 10, cols: 4, shape: 'circle', width: 10, height: 10, threshold: 128 },
       annotation: { color: '#e6007e', textColor: '#ffffff', background: '#65104a', fontSize: 16,
         font: 'Arial', fontStyle: 'bold', lineStyle: 'solid', lineWidth: 2, zoom: 100 },
       ui: {

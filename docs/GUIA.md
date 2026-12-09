@@ -63,7 +63,7 @@ Até 25 questões são organizadas por bloco, com até quatro blocos por folha. 
 1. Selecione PNG, JPEG, WebP, outro formato de imagem aceito pelo navegador ou **PDF**. Também é possível fotografar: abra a câmera e **toque na imagem**, sem botão de captura.
 2. No PDF, escolha a página. O limite de arquivo é 50 MB. PDFs protegidos por senha devem ser desbloqueados antes de importar.
 3. Use a página inteira ou toque em dois cantos para selecionar um recorte. Inclua todas as respostas desejadas e espaço para as referências. Clique em **Aprovar imagem e continuar**.
-4. Configure a grade. Clique no centro da primeira alternativa da primeira questão e no centro da última alternativa da última questão.
+4. Configure a grade na engrenagem: **Em linhas** coloca as alternativas na horizontal; **Em colunas** coloca as alternativas na vertical. Para questões 1–20 no topo e A–D à esquerda, use 20 questões, 4 alternativas e **Em colunas**. Clique no centro da primeira alternativa da primeira questão e no centro da última alternativa da última questão.
 5. Confira os números. Clique em um número e depois no novo centro para corrigir um ponto. Setas movem um pixel; Shift + seta move dez; Esc encerra a seleção. Há desfazer e reposicionamento dos extremos.
 6. Informe as respostas corretas no campo do editor ou deixe vazio para detectar os preenchimentos da imagem. Depois clique em **Aprovar mapeamento e continuar**.
 7. Em **Posicionar referências**, clique em espaços brancos nos cantos superior esquerdo, superior direito, inferior direito e inferior esquerdo, nesta ordem. Os blocos precisam ficar dentro da imagem, sem cobrir conteúdo. Para corrigir, reinicie o posicionamento. Remover referências permite salvar um modelo manual.
@@ -147,3 +147,5 @@ JavaScript com módulos ES, HTML e CSS, sem framework de interface. `App` conect
 A câmera ocupa a tela e a borda verde indica o recorte exato da fotografia. Toque na imagem para capturar. O ícone de grade alterna os contornos; o alvo acompanha as referências a cada 500 ms, sem calcular ou salvar notas durante a prévia. Sem referências, a grade é fixa e exige o mesmo enquadramento do modelo. A preferência de mostrar grade fica salva. A captura refaz o alinhamento sobre a fotografia original. Foco contínuo é solicitado quando suportado pelo dispositivo.
 
 Os controles de câmera e conferência usam ícones com nomes acessíveis e dicas. Após verificar, ✓ aceita e salva; → inicia a próxima prova; o ícone de saída finaliza. A evidência permanece no histórico, onde o ícone de download exporta um JPEG. Os campos numéricos indicam teclado numérico ou decimal no celular.
+
+A orientação é salva junto ao modelo importado. Ao alterá-la, os ajustes individuais são descartados e o mapeamento deve ser aprovado novamente. Modelos antigos sem essa configuração mantêm a orientação anterior. A orientação se refere ao mapeamento da imagem/PDF; os geradores de folhas e os modelos integrados mantêm suas próprias posições.

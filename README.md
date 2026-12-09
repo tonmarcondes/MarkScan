@@ -4,7 +4,7 @@
 
 [**Abrir aplicativo**](https://tonmarcondes.github.io/MarkScan/) · [Manual de uso](docs/GUIA.md) · [Reportar problema](https://github.com/tonmarcondes/MarkScan/issues)
 
-Versão **1.7.0** · JavaScript, HTML e CSS · Processamento local · GitHub Pages
+Versão **1.8.0** · JavaScript, HTML e CSS · Processamento local · GitHub Pages
 
 ![Conferência de uma prova: nota, enquadramento detectado e imagem corrigida](docs/images/conferencia.png)
 
@@ -149,3 +149,9 @@ Modelos integrados são dinâmicos: 1–200 questões, 2–6 alternativas por qu
 Edite/exclua o gabarito no catálogo da escola. Uma nova importação preserva versões anteriores e evidências. Excluir uma cópia no MarkScan afeta somente este navegador; a exclusão central não apaga cópias já baixadas. Notas e evidências ainda não são sincronizadas com a escola. A integração está publicada com a Prova Customizável 4.20.0 e a migração 045. O endereço da escola já vem configurado e pode ser alterado na engrenagem.
 
 Teste adicional: `node tests/prova-integration.cjs` (Playwright, servidor local), cobrindo 125 páginas, marcações/brancos, alternativas variáveis, validação, reimportação e persistência.
+
+## Gabaritos com questões em colunas — 1.8.0
+
+Importe a imagem/PDF e escolha na engrenagem **Organização das questões → Em colunas**. Informe as quantidades, clique na primeira alternativa da primeira questão e na última alternativa da última questão. A grade preserva a ordem Q1 A–D, Q2 A–D etc., sem reposicionar todas as bolhas. Informe o gabarito, confira e salve. Para alinhamento automático, posicione referências em áreas brancas e use cópias que contenham essas marcas. Sem referências, mantenha o mesmo recorte/escala/orientação do cadastro.
+
+Teste adicional: `node tests/orientation.cjs`, incluindo grade 20×4, exportação/leitura, uma questão, persistência e troca de orientação.

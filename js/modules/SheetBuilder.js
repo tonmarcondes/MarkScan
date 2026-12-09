@@ -1,3 +1,4 @@
+import OMR from './OMREngine.js';
 import { answerAreaSVG } from './ProvaContract.js';
 import { solidDefinition, solidSVG } from './SolidReferences.js';
 const WIDTH = 840, HEIGHT = 1188, MARKER_SIZE = 56;
@@ -55,7 +56,7 @@ export function sheetSVG(template, key = false) {
   if (!template.generated) {
     const {width,height}=template.imageSize || {width:840,height:1188};
     const layout=template.layout,region=template.region || {shape:'circle',width:template.radius*2,height:template.radius*2*width/height};
-    const positions=layout.positions || Array.from({length:layout.rows*layout.cols},(_,i)=>[layout.left+(layout.right-layout.left)*(i%layout.cols)/(layout.cols-1),layout.rows===1?layout.top:layout.top+(layout.bottom-layout.top)*Math.floor(i/layout.cols)/(layout.rows-1)]);
+    const positions=layout.positions || new OMR().detectBubbles({width:100000,height:100000},layout).map(([x,y])=>[x/100000,y/100000]);
     const w=region.width*width*1.8,h=region.height*height*1.8;
     let svg=`<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${height}" viewBox="0 0 ${width} ${height}"><rect width="100%" height="100%" fill="white"/>`;
     positions.forEach(([nx,ny],i)=>{
