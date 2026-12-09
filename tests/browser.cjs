@@ -14,6 +14,7 @@ const assert = require('node:assert/strict');
     await page.goto(process.env.MARKSCAN_URL || 'http://localhost:8080/');
     await page.waitForFunction(() => window.app && document.querySelector('#template-file'));
     assert.equal(await page.evaluate(() => !!app.camera.isActive), false);
+    await flow.useLegacyEditor(page);
     async function image(answers) {
       const base64 = await page.evaluate(answers => {
         const c = document.createElement('canvas'); c.width = 400; c.height = 400;
@@ -30,14 +31,16 @@ const assert = require('node:assert/strict');
       return { name: 'prova.png', mimeType: 'image/png', buffer: Buffer.from(base64, 'base64') };
     }
     await flow.models(page);
+    await flow.useLegacyEditor(page);
     await page.locator('#template-file').setInputFiles(await image([0, 1, 2, 3]));
-    await flow.approveImage(page);
+    if(await page.locator('#import-dialog').isVisible())await flow.approveImage(page);
     await page.locator('#open-settings').click();
     await page.locator('#template-rows').fill('4');
     await page.locator('#student-mode').selectOption('none');
     await page.locator('#save-settings').click();
     await page.locator('#template-name').fill('Gabarito de teste');
     async function clickPoint(nx, ny) {
+      await page.locator('#template-preview').waitFor({state:'visible'});
       const box = await page.locator('#template-preview').boundingBox();
       await page.locator('#template-preview').click({ position: { x: box.width * nx, y: box.height * ny } });
     }
@@ -61,7 +64,7 @@ const assert = require('node:assert/strict');
     await page.waitForFunction(() => app.currentTemplate?.answers?.length === 4);
     await flow.capture(page);
     await page.locator('#exam-file').setInputFiles(await image([0, 2, -1, 3]));
-    await flow.approveImage(page);
+    if(await page.locator('#import-dialog').isVisible())await flow.approveImage(page);
     await page.waitForFunction(() => document.querySelector('#scan-status').textContent.includes('concluída'));
     assert.deepEqual(await page.evaluate(() => app.studentAnswers), [0, 2, -1, 3]);
     assert.equal(await page.evaluate(() => app.calculateScore().score), 2);
@@ -76,7 +79,7 @@ const assert = require('node:assert/strict');
     await page.waitForFunction(() => app.currentTemplate?.answers?.length === 4);
     // Saved images, independent positions and reading shapes remain editable.
     await flow.models(page);
-    await page.locator('#edit-template').click();
+    await flow.useLegacyEditor(page);await page.locator('#edit-template').click();
     await page.waitForFunction(() => !!app.ui.templateImage);
     await page.locator('#open-settings').click();
     await page.locator('#mark-shape').selectOption('rectangle');
@@ -95,7 +98,7 @@ const assert = require('node:assert/strict');
     assert.equal(await page.locator('#template-select option').count(), 2);
     await flow.capture(page);
     await page.locator('#exam-file').setInputFiles(await image([0, 1, [1, 2], 3]));
-    await flow.approveImage(page);
+    if(await page.locator('#import-dialog').isVisible())await flow.approveImage(page);
     await page.waitForFunction(() => app.studentAnswers?.[2] === -2);
     await flow.capture(page);
     await page.locator('#exam-camera').click();
@@ -133,7 +136,7 @@ const assert = require('node:assert/strict');
     await page.waitForFunction(() => !!app.currentTemplate);
     await flow.capture(page);
     await page.locator('#exam-file').setInputFiles(await image([0, 1, 2, 3]));
-    await flow.approveImage(page);
+    if(await page.locator('#import-dialog').isVisible())await flow.approveImage(page);
     await page.waitForFunction(() => app.studentAnswers?.join() === '0,1,2,3');
     assert.equal(await page.evaluate(() => app.calculateScore().score), 4);
     // Exercise localStorage fallback and persistence across registry instances.
@@ -172,8 +175,9 @@ const assert = require('node:assert/strict');
     // Touch-sized viewport and zoom: mapping from displayed coordinates must remain accurate.
     await page.setViewportSize({ width: 390, height: 844 });
     await flow.models(page);
+    await flow.useLegacyEditor(page);
     await page.locator('#template-file').setInputFiles(await image([0, 1, 2, 3]));
-    await flow.approveImage(page);
+    if(await page.locator('#import-dialog').isVisible())await flow.approveImage(page);
     await clickPoint(.2, .2);
     assert.match(await page.locator('#calibration-instruction').textContent(), /Primeira área marcada/);
     assert.ok(Math.abs(await page.evaluate(() => app.ui.corners[0][0]) - .2) < .005);

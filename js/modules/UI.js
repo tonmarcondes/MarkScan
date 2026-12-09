@@ -1,3 +1,4 @@
+import CustomTemplateEditor from './CustomTemplateEditor.js';
 import { helpGuideMarkup } from './HelpGuide.js';
 import { solidDefinition } from './SolidReferences.js';
 import { VERSION } from '../version.js';
@@ -148,7 +149,7 @@ export class UI {
         if (!file) return;
         try {
           this._closeCamera();
-          const image = await this.app.documentImport.open(file);
+          const image = kind === 'template' && file.type.startsWith('image/') ? await this._loadImage(file) : await this.app.documentImport.open(file);
           if (!image) return;
           if (kind === 'template') this._editTemplate(image);
           else await this._startScan(image);
@@ -392,6 +393,12 @@ export class UI {
   }
 
   _editTemplate(image, template = null) {
+    if (template && !template.custom && (template.region?.shape !== 'circle' || template.layout.cols > 6)) return this._editTemplateLegacy(image, template);
+    this.customEditor ||= new CustomTemplateEditor(this);
+    this.customEditor.open(image, template);
+  }
+
+  _editTemplateLegacy(image, template = null) {
     this.referencePoints = template?.alignment?.type === 'solid-v1' ? template.alignment.markers.map(m=>[m.x,m.y]) : [];
     this.placingReferences = false;
     document.getElementById('import-answers').value = template?.answerOverride || template?.imported?.answerOverride || '';
@@ -685,7 +692,7 @@ export class UI {
    */
   async _startScan(image = null) {
     if (!image && this.cameraTarget === 'template') {
-      try { const captured=this.app.camera.captureFrame({maxDimension:2400}); this._closeCamera(); const image=await this.app.documentImport.open(captured); if(image)this._editTemplate(image); }
+      try { const captured=this.app.camera.captureFrame({maxDimension:2400}); this._closeCamera(); this._editTemplate(captured); }
       catch (error) { this._showMessage(error.message, 'error'); }
       return;
     }

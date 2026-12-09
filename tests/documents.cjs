@@ -12,7 +12,7 @@ const flow=require('./helpers.cjs');
   await fixture.setContent(`<style>@page{size:500px 600px;margin:0}body{margin:0}.page{width:500px;height:600px;break-after:page}svg{display:block}</style><div class="page"><h1>Capa da prova</h1></div><div class="page"><svg width="500" height="600" xmlns="http://www.w3.org/2000/svg"><rect width="500" height="600" fill="white"/>${circles}</svg></div>`);
   const pdf=await fixture.pdf({preferCSSPageSize:true,printBackground:true});await fixture.close();
   await page.goto(process.env.MARKSCAN_URL||'http://localhost:8080');await page.waitForFunction(()=>window.app?.documentImport);
-  assert.equal(await page.locator('.app-version').textContent(),'v1.6.0');
+  assert.match(await page.locator('.app-version').textContent(),/^v1\.9\./);
   assert.equal(await page.locator('#step3').isVisible(),false);
   await page.locator('#open-settings').click();assert.equal(await page.locator('#reference-thickness option[value="3"]').count(),0);
   await page.locator('#template-rows').fill('4');await page.locator('#mark-width').fill('30');await page.locator('#student-mode').selectOption('none');await page.locator('#save-settings').click();
@@ -23,12 +23,13 @@ const flow=require('./helpers.cjs');
   async function point(selector,nx,ny){const b=await page.locator(selector).boundingBox();await page.locator(selector).click({position:{x:b.width*nx,y:b.height*ny}});}
   await point('#import-preview',.1,80/600);assert.equal(await page.locator('#approve-import').isDisabled(),true);
   await point('#import-preview',.9,520/600);await flow.approveImage(page);
-  assert.equal(await page.locator('#reference-step').isVisible(),false);
-  const size=await page.evaluate(()=>[app.ui.templateImage.width,app.ui.templateImage.height]);assert.ok(Math.abs(size[0]-1600)<10 && Math.abs(size[1]-1760)<10);
-  await page.locator('#template-name').fill('PDF recortado');await point('#template-preview',.125,60/440);await point('#template-preview',.875,360/440);
-  await page.locator('#import-answers').fill('A B C D');await page.locator('#approve-mapping').click();
-  await page.locator('#place-references').click();for(const [x,y]of[[.05,.04],[.95,.04],[.95,.96],[.05,.96]])await point('#template-preview',x,y);
-  await page.locator('#save-template').click();await page.locator('#print-sheet-dialog').waitFor({state:'visible'});
+  await page.locator('#custom-dialog').waitFor({state:'visible'});
+  const size=await page.evaluate(()=>[app.ui.customEditor.image.width,app.ui.customEditor.image.height]);assert.ok(Math.abs(size[0]-1600)<10 && Math.abs(size[1]-1760)<10);
+  await page.locator('#custom-rows').fill('4');await page.locator('#custom-orientation').selectOption('rows');
+  await page.evaluate(()=>{const e=app.ui.customEditor;e.roi=[140,180,1320,1320];e.first=[200,240];e.last=[1400,1440];e.size=[96,96];e.draw();});
+  await page.locator('#custom-references').check();await page.locator('#custom-grid').click();await page.locator('#custom-next').click();
+  await page.locator('#custom-name').fill('PDF recortado');await page.locator('#custom-sequence').fill('A B C D');await page.locator('#custom-use').click();await page.locator('#custom-confirm').check();
+  await page.locator('#custom-save').click();await page.locator('#print-sheet-dialog').waitFor({state:'visible'});
   assert.equal(await page.locator('#step3').isVisible(),false);
   await page.locator('#view-blank').click();assert.match(await page.locator('#sheet-kind').textContent(),/em branco/);
   // Both exported files must represent their labels, including imported PDFs.
@@ -51,12 +52,12 @@ const flow=require('./helpers.cjs');
   assert.equal(await page.locator('#exam-inputs').isVisible(),false);
   await page.locator('#accept-exam').click();await page.waitForFunction(()=>!!app.review.saved);
   await flow.models(page);
-  // Template photography also uses screen touch, then requires image approval.
+  // Template photography opens the two-step editor directly after screen touch.
   await page.evaluate(()=>{const c=document.createElement('canvas');c.width=800;c.height=1000;const x=c.getContext('2d');x.fillStyle='white';x.fillRect(0,0,800,1000);navigator.mediaDevices.getUserMedia=async()=>{window.fixtureStream=c.captureStream(10);window.fixtureTimer=setInterval(()=>x.fillRect(0,0,1,1),100);return fixtureStream;};});
-  await page.locator('#template-camera').click();await page.locator('#camera-stage').click();await page.locator('#import-dialog').waitFor({state:'visible'});
+  await page.locator('#template-camera').click();await page.locator('#camera-stage').click();await page.locator('#custom-dialog').waitFor({state:'visible'});
   assert.equal(await page.evaluate(()=>!!app.camera.isActive),false);
   assert.equal(await page.locator('#btn-scan').count(),0);assert.equal(await page.locator('#freeze-exam').count(),0);
-  await page.locator('#cancel-import').click();
+  await page.locator('#custom-close').click();
   // Invalid PDF keeps approval disabled; cancellation leaves the prior model untouched.
   await page.locator('#template-file').setInputFiles({name:'ruim.pdf',mimeType:'application/pdf',buffer:Buffer.from('%PDF-invalid')});
   await page.waitForFunction(()=>document.getElementById('import-status').textContent.includes('Não foi possível abrir'));

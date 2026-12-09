@@ -53,6 +53,16 @@ export function buildTemplate(name, settings, answers) {
 
 export function sheetSVG(template, key = false) {
   if(template.integration?.format==='prova-markscan-v1')return answerAreaSVG(template,key);
+  if (template.custom) {
+    const {width,height}=template.imageSize, {size,background}=template.custom;
+    let svg=`<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${height}" viewBox="0 0 ${width} ${height}"><image href="${background}" width="${width}" height="${height}"/>`;
+    template.layout.positions.forEach(([nx,ny],i)=>{
+      const q=Math.floor(i/template.layout.cols),o=i%template.layout.cols,x=nx*width,y=ny*height;
+      svg+=`<ellipse cx="${x}" cy="${y}" rx="${size[0]/2}" ry="${size[1]/2}" fill="${key&&template.answers[q]===o?'black':'white'}" stroke="black" stroke-width="1"/>`;
+    });
+    for(const marker of template.alignment?.markers||[])svg+=solidSVG(marker);
+    return svg+'</svg>';
+  }
   if (!template.generated) {
     const {width,height}=template.imageSize || {width:840,height:1188};
     const layout=template.layout,region=template.region || {shape:'circle',width:template.radius*2,height:template.radius*2*width/height};
@@ -184,7 +194,7 @@ export default class SheetBuilder {
       const template = await this.app.template.getTemplate(id);
       if (!template?.layout) throw new Error('Selecione um gabarito criado com referências, ou crie uma nova folha.');
       this.template = template;
-      document.getElementById('print-description').textContent=template.generated ? 'Confira o modelo antes de avançar. As duas versões usam exatamente as mesmas posições e referências.' : 'As versões abaixo são recriadas apenas com as áreas de resposta mapeadas, sem enunciados nem preenchimentos da imagem original. Confira o tamanho e a posição antes de usar na prova.';
+      document.getElementById('print-description').textContent=template.custom ? 'Recorte ciano com cabeçalho preservado. A área verde foi limpa e as bolhas foram redesenhadas. Confira as duas versões antes de distribuir. Sem referências, use o alinhamento manual para folhas antigas.' : template.generated ? 'Confira o modelo antes de avançar. As duas versões usam exatamente as mesmas posições e referências.' : 'As versões abaixo são recriadas apenas com as áreas de resposta mapeadas, sem enunciados nem preenchimentos da imagem original. Confira o tamanho e a posição antes de usar na prova.';
       this.files={};this.svgs={};
       for(const key of [false,true]) {
         const svg=sheetSVG(template,key);this.svgs[key]=svg;

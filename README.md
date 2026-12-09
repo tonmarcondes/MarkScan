@@ -4,7 +4,7 @@
 
 [**Abrir aplicativo**](https://tonmarcondes.github.io/MarkScan/) · [Manual de uso](docs/GUIA.md) · [Reportar problema](https://github.com/tonmarcondes/MarkScan/issues)
 
-Versão **1.8.0** · JavaScript, HTML e CSS · Processamento local · GitHub Pages
+Versão **1.9.0** · JavaScript, HTML e CSS · Processamento local · GitHub Pages
 
 ![Conferência de uma prova: nota, enquadramento detectado e imagem corrigida](docs/images/conferencia.png)
 
@@ -25,7 +25,7 @@ Versão **1.8.0** · JavaScript, HTML e CSS · Processamento local · GitHub Pag
 
 ## Comece em quatro passos
 
-1. **Prepare o modelo.** Configure a grade pela engrenagem. Crie uma folha ou importe uma imagem/PDF; confira o mapeamento e as referências.
+1. **Prepare o modelo.** Crie uma folha ou importe uma imagem/PDF. A personalização usa duas etapas: áreas e grade; respostas e confirmação.
 2. **Distribua e aprove.** Imprima ou compartilhe a versão em branco para os alunos. Selecione o modelo correspondente e aprove a prévia.
 3. **Fotografe e confira.** Inclua os quatro blocos e toque na imagem da câmera. O app alinha a foto, calcula a nota e mostra o antes e depois.
 4. **Aceite e salve.** Confira o aluno e use ✓. Siga para a próxima prova ou finalize. Consulte notas e baixe as evidências em **Histórico**.
@@ -150,8 +150,17 @@ Edite/exclua o gabarito no catálogo da escola. Uma nova importação preserva v
 
 Teste adicional: `node tests/prova-integration.cjs` (Playwright, servidor local), cobrindo 125 páginas, marcações/brancos, alternativas variáveis, validação, reimportação e persistência.
 
-## Gabaritos com questões em colunas — 1.8.0
+## Personalização visual em duas etapas — 1.9.0
 
-Importe a imagem/PDF e escolha na engrenagem **Organização das questões → Em colunas**. Informe as quantidades, clique na primeira alternativa da primeira questão e na última alternativa da última questão. A grade preserva a ordem Q1 A–D, Q2 A–D etc., sem reposicionar todas as bolhas. Informe o gabarito, confira e salve. Para alinhamento automático, posicione referências em áreas brancas e use cópias que contenham essas marcas. Sem referências, mantenha o mesmo recorte/escala/orientação do cadastro.
+Importe uma imagem ou selecione uma página de PDF. Para folhas próprias com bolhas, não é necessário abrir a engrenagem para mapear a grade.
 
-Teste adicional: `node tests/orientation.cjs`, incluindo grade 20×4, exportação/leitura, uma questão, persistência e troca de orientação.
+1. **Áreas e grade:** informe questões, alternativas (2–6) e orientação. Ajuste a moldura **ciano** para preservar o cabeçalho e o gabarito; a moldura **verde** delimita as alternativas. Arraste e redimensione a primeira e a última bolha, distribua a grade e ajuste qualquer ponto fora de posição.
+2. **Respostas:** leia as bolhas preenchidas por OMR ou cole uma sequência como `A C B D`. Confira a lista, resolva questões em branco/múltiplas e confirme antes de salvar.
+
+![Personalização: recorte, leitura e grade ajustável](docs/images/personalizacao-grade.png)
+
+A exportação mantém o conteúdo externo à área verde dentro do recorte ciano. O interior da área verde é limpo e as bolhas são redesenhadas, evitando levar preenchimentos do original à versão em branco. Confira a prévia antes de distribuir.
+
+Referências são opcionais para **novas impressões**: o aplicativo procura espaços brancos próximos da área de leitura e verifica se consegue alinhar a imagem resultante. Se não houver espaço, pede ajuste. Provas antigas sem referências exigem o mesmo recorte, escala e orientação do cadastro. A leitura das marcações é **OMR**; OCR de listas de respostas em texto não está implementado.
+
+No celular, amplie com **⊕** e use **✋** para percorrer a imagem; desative a mão para ajustar pontos. Modelos integrados da Prova Customizável preservam seu fluxo. Modelos antigos com quadrados, retângulos ou mais de seis alternativas mantêm o editor anterior.

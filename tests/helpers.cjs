@@ -14,3 +14,6 @@ exports.saveModel = async page => {
  if(await page.locator('#approve-mapping').isVisible())await page.locator('#approve-mapping').click();
  await page.locator('#save-template').click();await page.locator('#print-sheet-dialog').waitFor({state:'visible'});
 };
+
+// Legacy rectangular/square editor remains supported; exercise it independently of the new import wizard.
+exports.useLegacyEditor = async page => page.evaluate(() => { app.ui._editTemplate = app.ui._editTemplateLegacy.bind(app.ui); });

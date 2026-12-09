@@ -650,3 +650,29 @@ body:has(#camera-panel:not([hidden])) { overflow:hidden; }
 @media(max-width:600px) { #step3 { scroll-margin-top:140px; } }
 #help-dialog > .settings-heading { position:sticky; top:-24px; z-index:2; background:var(--bg-primary); padding:16px 0; border-bottom:1px solid var(--border-color); }
 #help-dialog section { scroll-margin-top:90px; }
+
+/* Imported forms: two deliberate approvals, with geometry directly on the image. */
+#custom-dialog { width:min(1400px,96vw); max-width:96vw; max-height:94dvh; padding:24px; }
+#custom-dialog h2 { margin:4px 0 14px; }
+#custom-step { color:var(--primary,#146b63); font-weight:700; }
+.custom-fields,.custom-tools,.custom-footer { display:flex; flex-wrap:wrap; gap:12px; align-items:end; }
+.custom-fields label { display:grid; gap:6px; flex:1; min-width:120px; }
+.custom-fields input,.custom-fields select,#custom-key input:not([type=checkbox]),.custom-answers select { padding:10px; border:1px solid #abbcc2; border-radius:8px; font:inherit; }
+.custom-tools { margin:16px 0 8px; }
+.custom-tools [aria-pressed=true] { outline:3px solid #38576e; outline-offset:2px; }
+#custom-print { border-left:6px solid #00cdda; } #custom-roi { border-left:6px solid #21cb35; }
+.custom-viewport { overflow:auto; max-height:58dvh; background:#eaf0f3; border:1px solid #cad5dc; border-radius:12px; }
+#custom-canvas { display:block; width:100%; touch-action:none; cursor:crosshair; }
+#custom-canvas.zoomed { width:300%; max-width:none; }
+.custom-footer { position:sticky; bottom:-24px; padding:16px 0; background:white; justify-content:flex-end; }
+.custom-answers { display:grid; grid-template-columns:repeat(auto-fit,minmax(95px,1fr)); gap:10px; margin:18px 0; }
+.custom-answers label { display:grid; gap:5px; padding:8px; background:#eaf5f1; border-radius:8px; font-weight:700; }
+.custom-answers .unresolved { background:#fff1d5; outline:2px solid #b97500; }
+.custom-confirm { display:flex; gap:10px; align-items:center; margin-top:18px; }
+#custom-status { min-height:1.4em; color:#8b3a00; }
+@media(max-width:600px) { #custom-dialog { padding:14px; width:100vw; max-width:100vw; max-height:100dvh; border-radius:0; } .custom-tools .btn { flex:1; padding:10px; } .custom-footer { bottom:-14px; } .custom-viewport { max-height:48dvh; } }
+.custom-answers label { min-width:0; }
+.custom-answers select { width:100%; min-width:0; max-width:100%; box-sizing:border-box; }
+#custom-key > label:not(.custom-confirm) { display:grid; gap:6px; max-width:540px; }
+#custom-dialog[data-step="2"] .custom-viewport { display:flex; justify-content:center; max-height:30dvh; }
+#custom-dialog[data-step="2"] #custom-canvas { width:auto; max-width:100%; max-height:30dvh; object-fit:contain; }

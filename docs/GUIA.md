@@ -58,18 +58,37 @@ A lista aceita um nome por linha ou `matrícula;nome`, colada ou carregada de `.
 
 Até 25 questões são organizadas por bloco, com até quatro blocos por folha. O próprio detector valida as referências e as respostas antes de cadastrar a folha.
 
-## Importar imagem ou PDF e mapear somente a área necessária
+## Personalizar uma imagem ou PDF em duas etapas
 
-1. Selecione PNG, JPEG, WebP, outro formato de imagem aceito pelo navegador ou **PDF**. Também é possível fotografar: abra a câmera e **toque na imagem**, sem botão de captura.
-2. No PDF, escolha a página. O limite de arquivo é 50 MB. PDFs protegidos por senha devem ser desbloqueados antes de importar.
-3. Use a página inteira ou toque em dois cantos para selecionar um recorte. Inclua todas as respostas desejadas e espaço para as referências. Clique em **Aprovar imagem e continuar**.
-4. Configure a grade na engrenagem: **Em linhas** coloca as alternativas na horizontal; **Em colunas** coloca as alternativas na vertical. Para questões 1–20 no topo e A–D à esquerda, use 20 questões, 4 alternativas e **Em colunas**. Clique no centro da primeira alternativa da primeira questão e no centro da última alternativa da última questão.
-5. Confira os números. Clique em um número e depois no novo centro para corrigir um ponto. Setas movem um pixel; Shift + seta move dez; Esc encerra a seleção. Há desfazer e reposicionamento dos extremos.
-6. Informe as respostas corretas no campo do editor ou deixe vazio para detectar os preenchimentos da imagem. Depois clique em **Aprovar mapeamento e continuar**.
-7. Em **Posicionar referências**, clique em espaços brancos nos cantos superior esquerdo, superior direito, inferior direito e inferior esquerdo, nesta ordem. Os blocos precisam ficar dentro da imagem, sem cobrir conteúdo. Para corrigir, reinicie o posicionamento. Remover referências permite salvar um modelo manual.
-8. Aprove e salve. Confira as prévias preenchida e em branco antes de imprimir ou compartilhar.
+Selecione uma imagem ou fotografe o gabarito tocando na câmera. Para PDF, escolha e aprove a página antes de personalizar.
 
-Para modelos importados, **as versões para distribuição são recriadas apenas com as posições e formatos mapeados**. Enunciados, grafismos e preenchimentos da imagem original não são copiados. Assim a versão em branco não revela respostas da imagem importada. A imagem original continua salva no modelo para edição. Use as novas versões distribuídas para manter a mesma geometria.
+### 1. Áreas e grade
+
+- Informe a quantidade de questões (1–200), alternativas (2–6) e orientação. Para 1–20 no topo e A–D na vertical, use **Em colunas**.
+- **Ciano:** delimita o recorte que será exportado, incluindo cabeçalho e identificação.
+- **Verde:** delimita somente as alternativas que serão lidas e redesenhadas na exportação. Deixe os números das questões e as letras externas fora dessa área.
+- Selecione uma moldura; arraste o interior para mover e as alças para redimensionar.
+- Selecione **Primeira** e posicione o centro em 1A; selecione **Última** e posicione na última alternativa da última questão. A alça magenta ajusta o tamanho externo de todas as bolhas, incluindo formatos ovais.
+- Clique em **Distribuir bolhas**. Arraste pontos individuais se necessário. Ao reposicionar os extremos, redistribua a grade.
+- Use **⊕** para ampliar e **✋** para deslizar a imagem no celular. Desative a mão para editar. Setas movem o elemento selecionado; Shift aumenta o passo.
+- Para novas impressões, marque **Adicionar referências**. O sistema procura espaço branco ao redor da área verde e valida o alinhamento antes de salvar. Provas já impressas sem referências devem continuar sem essa opção.
+- Clique em **Concluir grade e conferir respostas**.
+
+![Áreas e grade](images/personalizacao-grade.png)
+
+### 2. Respostas corretas
+
+A leitura inicial sugere as respostas pelas bolhas preenchidas. **Ler marcações da imagem** repete a leitura. Também é possível digitar ou colar `A C B D…` e clicar em **Usar sequência**. Cada questão tem um seletor para correção. Branco ou múltipla marcação aparecem em destaque e impedem o salvamento até serem resolvidos.
+
+Dê um nome ao modelo, confira toda a lista e marque a confirmação. Clique em **Confirmar e salvar** e confira as versões preenchida e em branco.
+
+![Confirmação das respostas](images/personalizacao-respostas.png)
+
+A leitura de bolhas é OMR, não OCR. Importar respostas escritas em uma fotografia por OCR ainda não está disponível; nesse caso, transcreva ou cole a sequência.
+
+A exportação mantém o cabeçalho dentro do ciano, limpa toda a área verde e redesenha as bolhas. Conteúdo dentro da área verde será removido; delimite somente as alternativas. A imagem original permanece guardada para edição. Sem referências impressas, recorte as provas dos alunos com o mesmo enquadramento ciano, escala e orientação: não há alinhamento automático dessas folhas antigas.
+
+A personalização não altera os modelos integrados da Prova Customizável. Modelos legados com quadrados, retângulos ou mais de seis alternativas mantêm o editor anterior, com ajustes na engrenagem.
 
 ## Referências e orientação
 
